@@ -18,3 +18,19 @@ utils.pyc
 concCircle.py
 d_spaceTesting.py
 patternGeneration.py
+
+# --- pipeline run outputs (do NOT commit; large overlay PNGs / per-run dirs) ---
+Example/*/output/**/version_*/
+Example/*/evaluations/version_*/
+Example/**/Masks_detected/
+**/version_*/
+*.pkl
+checkpoint.pkl
+# keep the committed golden baseline summaries
+!tests/baseline/**
+
+# test / tooling caches
+.pytest_cache/
+.benchmarks/
+tests/_env_smoke.py
+
