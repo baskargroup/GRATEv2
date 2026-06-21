@@ -23,7 +23,7 @@ def load_config():
     config_file_path = project_path / 'configFiles' / sys.argv[1]
     
     # get config file name and store it as a string
-    config_file_name = str(config_file_path).split('/')[-1]
+    config_file_name = config_file_path.name
     
     config = {}
     
@@ -92,6 +92,9 @@ def prepare_parameters(config, project_path, version_result_dir, dspace_nm, crys
         'show final image'      : config['result_display'],
         'display image scaling' : config['image_scale_percent'],
         'bayesian opt run'      : config['bayesian_opt_run'],
+        # GPU acceleration of the front-half ops (blur + morphology). Default off ->
+        # exact CPU/baseline behavior. Enable with use_gpu=1 in the config (CuPy + CUDA).
+        'use gpu'               : config.get('use_gpu', 0),
     }
 
     parameters = {**resolution_params, **image_processing_params, **filesystem_params, **miscellaneous_params}

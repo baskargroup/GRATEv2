@@ -1,0 +1,18 @@
+# GPU + multi-GPU/HPC extras for GRATEv2 (Track 3). Install on top of the base env.
+#   pip install -r requirements-gpu.txt
+#
+# CuPy enables the GPU front-half (blur + morphology) in gpu_ops.py; pick the wheel
+# that matches the cluster's CUDA toolkit (cupy-cuda12x for CUDA 12, cupy-cuda11x for 11).
+# CuPy 12.x is compatible with the pinned numpy 1.20; CuPy >=13 needs numpy>=1.22.
+#
+# dask-jobqueue + distributed provide the SLURMCluster used by run_multigpu.py --backend slurm.
+
+cupy-cuda12x<13            # CUDA 12 build; use cupy-cuda11x on CUDA 11 nodes
+dask-jobqueue>=0.8
+distributed>=2021.10
+bokeh>=2.4                 # optional: dask dashboard
+
+# Linux-only (e.g. NOVA): RAPIDS cuCIM gives GPU label/regionprops/skeletonize and a
+# wider set of GPU image ops than CuPy alone. Not available on Windows; install via conda
+# on the cluster:  conda install -c rapidsai -c conda-forge cucim
+# cucim-cu12

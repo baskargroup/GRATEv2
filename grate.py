@@ -1,6 +1,7 @@
 from utils import invertBinaryImage, timeit, minDist, load_img_result_dir, create_rgb_image
 from pathlib import Path
 from ops import histEq, majorAxisPoints, process_cluster, initialize_plot, plot_results, extract_results
+import gpu_ops
 import cv2
 import time
 from matplotlib import pyplot as plt
@@ -100,8 +101,11 @@ class ImageProcessor:
         if k_size%2 != 1:
             k_size = k_size+1
 
-        for i in range( self.parameters[ 'blur iterations' ] ):
-            blur_img = cv2.blur( blur_img , ( k_size , k_size ) )
+        # GPU-accelerated when parameters['use gpu'] is set and a CUDA device exists;
+        # otherwise this is exactly the original cv2.blur loop.
+        blur_img = gpu_ops.iterated_box_blur(
+            blur_img, k_size, self.parameters['blur iterations'],
+            use_gpu=self.parameters.get('use gpu', False))
 
         blur_img = histEq(blur_img)
         if runtype == 1:
@@ -467,10 +471,14 @@ class ImageProcessor:
         Closing: Removing black spots from white regions. Basically Dilation followed by Erosion.
         '''
         
+        # Kept on CPU: for typical kernel sizes cv2's SIMD morphology is faster than the
+        # GPU (transfer + cupyx grey-morphology overhead dominate). gpu_ops.morphology is
+        # available + benchmarked (tests/benchmark_gpu.py) for larger kernels / datacenter
+        # GPUs, but the pipeline GPU win comes from the blur and from multi-GPU fan-out.
         input   = img
         kernel  = np.ones( ( self.parameters[ 'closing k size' ] , self.parameters[ 'closing k size' ] ) , np.uint8 )
         output  = cv2.morphologyEx( input , cv2.MORPH_CLOSE , kernel )
-        
+
         self.debugORSave(output , "2_CLOSING" )
         return output
 
@@ -482,7 +490,7 @@ class ImageProcessor:
         input   = img
         kernel  = np.ones(( self.parameters[ 'opening k size' ] , self.parameters[ 'opening k size' ] ) , np.uint8 )
         output  = cv2.morphologyEx( input , cv2.MORPH_OPEN , kernel )
-        
+
         self.debugORSave(output, "3_OPENING")
         return output 
 
