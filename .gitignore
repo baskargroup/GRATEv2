@@ -34,3 +34,16 @@ checkpoint.pkl
 .benchmarks/
 tests/_env_smoke.py
 
+# packaging build artifacts (pip install -e .)
+*.egg-info/
+build/
+dist/
+
+# optimizer outputs written into evaluations/
+Example/*/evaluations/best_*.cfg
+Example/*/evaluations/best_*.txt
+Example/*/evaluations/history_*.csv
+Example/*/evaluations/results.txt
+Example/*/evaluations/convergence*.csv
+Example/*/evaluations/*_plot.png
+

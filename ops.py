@@ -323,7 +323,7 @@ def draw_ring(shape,rIn, rOut):
     f_low_pixels    = rIn
     f_high_pixels   = rOut
 
-    mask            = np.zeros((rows, cols), dtype=np.bool)
+    mask            = np.zeros((rows, cols), dtype=bool)
     center          = [crow, ccol]
     x, y            = np.ogrid[:rows, :cols]
     

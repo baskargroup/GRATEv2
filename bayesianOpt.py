@@ -12,6 +12,7 @@ import libconf
 import subprocess
 import os
 import pickle
+import shutil
 import tempfile
 
 # Constants
@@ -182,7 +183,9 @@ def genMaskFromAnnotationFile(image,
 
     binary_image = binary_image.astype(np.uint8)
 
-    _, contours, hierarchy = cv2.findContours(binary_image, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    # Version-agnostic unpacking (bug #4): OpenCV 3.x returns (img, contours, hierarchy);
+    # OpenCV 4.x returns (contours, hierarchy). Taking the last two works for both.
+    contours, hierarchy = cv2.findContours(binary_image, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[-2:]
 
     # Create a mask of the same size as the image, initialized to white (255)
     mask = np.ones_like(binary_image) * 255  # White background
@@ -260,8 +263,8 @@ def compute_iou(detectedDir_fpath,
                 groundTruthDir_fpath, 
                 get_iou_list=False):
     
-    imagesNames = [file_path.name for file_path in detectedDir_fpath.iterdir() 
-                    if file_path.is_file() and file_path.suffix in '.png']
+    imagesNames = [file_path.name for file_path in detectedDir_fpath.iterdir()
+                    if file_path.is_file() and file_path.suffix.lower() == '.png']
     IoU = None
     if get_iou_list:
         IoU = {}
@@ -336,9 +339,10 @@ def objective(**params):
     score = compute_iou(trn_lstRunD_fpth / run_subD['mask'], 
                         trn_gt_fpth / run_subD['mask'])
     
-    # remove the run directory
-    os.system(f'rm -rf {trn_lstRunD_fpth}')
-    
+    # remove the run directory (bug #5: os.system('rm -rf') is Unix-only and silently
+    # fails on Windows, leaving stale version_N dirs that mis-index the next eval).
+    shutil.rmtree(trn_lstRunD_fpth, ignore_errors=True)
+
     return -score
 
 def generateMasks_inTrn_GT(base_trn_dir_fpath):
@@ -439,7 +443,9 @@ def robust_save_checkpoint(checkpoint, filename):
         filename: The target filename for the checkpoint.
     """
     dir_name = os.path.dirname(filename)
-    
+
+    # Init before the try so the except handler can't NameError on it (bug #8).
+    temp_name = None
     # Create a temporary file in the same directory
     try:
         with tempfile.NamedTemporaryFile(mode='wb', delete=False, dir=dir_name) as tf:
@@ -451,7 +457,7 @@ def robust_save_checkpoint(checkpoint, filename):
     except Exception as e:
         print(f"Failed to save checkpoint to {filename}: {e}")
         # Optionally, remove the temporary file if it exists
-        if os.path.exists(temp_name):
+        if temp_name and os.path.exists(temp_name):
             os.remove(temp_name)
 
 if __name__ == "__main__":

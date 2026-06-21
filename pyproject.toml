@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gratev2"
+version = "2.0.0"
+description = "GRATEv2 — automated analysis of crystalline structures in HRTEM images"
+readme = "README.md"
+requires-python = ">=3.8,<3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Dhruv Gamdha", email = "dgamdha@iastate.edu" },
+  { name = "Basar Ganapathysubramanian", email = "baskarg@iastate.edu" },
+]
+keywords = ["HRTEM", "TEM", "microscopy", "crystallography", "image-analysis", "materials-science"]
+
+# Mirrors requirements.txt — the real, minimal dependency set.
+dependencies = [
+  "numpy>=1.20,<1.24",
+  "scipy>=1.7,<1.11",
+  "opencv-python>=3.4",
+  "scikit-image==0.18.3",
+  "scikit-learn>=1.0,<1.4",
+  "scikit-optimize>=0.9",
+  "pandas>=1.3,<2.1",
+  "matplotlib>=3.4,<3.8",
+  "libconf>=2.0",
+  "skan==0.9",
+  "numba>=0.54,<0.57",
+  "Shapely>=1.8,<2.0",
+  "alphashape>=1.3",
+  "trimesh>=3.9,<4.0",
+  "descartes>=1.1",
+  "seaborn>=0.11",
+  "Pillow>=8.0",
+  "networkx>=2.6,<3.0",
+  "tifffile>=2021.7",
+  "imagecodecs>=2021.7",
+]
+
+[project.optional-dependencies]
+optimize = ["cma>=3.3.0"]   # gradient-free optimizer (gradient-opt track)
+test = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/baskargroup/GRATEv2"
+Paper = "https://arxiv.org/abs/2411.03474"
+
+[project.scripts]
+grate = "main:main"
+# `grate-optimize = optimize:main` is added by the gradient-opt track (optimize.py).
+
+# Flat module layout (existing structure). A future refactor may move these into a
+# src/grate/ package; for now expose the modules the CLIs need.
+[tool.setuptools]
+py-modules = ["main", "grate", "ops", "utils", "bayesianOpt"]

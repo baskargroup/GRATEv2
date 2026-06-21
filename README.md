@@ -55,25 +55,42 @@
     - **Recommendation**: Rename or create new config files to differentiate between manual selection and Bayesian-optimized parameters (e.g., `manual.cfg`, `BO_200Evals.cfg`).
 
 
-## Installation
+## Quick start
 
-1. **Clone the repository**  
-   *(Update the following commands if the repository URL or local path changes.)*
-   ```bash
-   git clone https://bitbucket.org/baskargroup/gratev2.git GRATEv2
-   cd GRATEv2
-   ```
+```bash
+git clone https://github.com/baskargroup/GRATEv2.git
+cd GRATEv2
 
-2.	Create and activate a virtual environment
-    ```bash
-    python3 -m venv gratev2_venv
-    source gratev2_venv/bin/activate
-    ```
+# Option A — conda (recommended; one command, pinned & verified)
+conda env create -f environment-baseline.yml
+conda activate gratev2
 
-3.	Install dependencies
-    ```bash
-    pip install -r requirements.txt
-    ```
+# Option B — pip (Python 3.8/3.9)
+python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .                                     # optional: installs the `grate` command
+
+# Run on the bundled example data (6 HRTEM micrographs):
+python main.py example.cfg          # or, if pip-installed:  grate example.cfg
+python main.py --help               # full CLI
+```
+
+Outputs (per-crystal CSVs + annotated overlays) land in
+`Example/validation/output/manual_para/version_N/`.
+
+> **Windows:** the conda option above is the most reliable. Use `venv\Scripts\activate`
+> to activate a venv. All commands work in PowerShell.
+
+> **Python version:** the pinned scientific stack supports **Python 3.8 / 3.9**. See
+> `CLAUDE.md` §11 for the remaining step (a `skan` API port) needed to move to 3.10+.
+
+## Installation (details)
+
+- `requirements.txt` — the real, minimal dependency set (the old 97-line file pulled an
+  unused geospatial stack that fails to build on Windows; that's gone).
+- `requirements-baseline.txt` / `environment-baseline.yml` — the exact pinned versions
+  used to reproduce the benchmark baseline in `tests/`.
+- `pip install -e .` registers the `grate` console command (see `pyproject.toml`).
 ## Usage
 
 1. Running the Image Processing Algorithm
