@@ -1,4 +1,4 @@
-from utils import invertBinaryImage, timeit, minDist, load_img_result_dir, create_rgb_image
+from utils import invertBinaryImage, timeit, minDist, load_img_result_dir, create_rgb_image, CRYSTAL_COLUMNS
 from pathlib import Path
 from ops import histEq, majorAxisPoints, process_cluster, initialize_plot, plot_results, extract_results
 import cv2
@@ -158,14 +158,18 @@ class ImageProcessor:
         # count           = 0
         # minResidual     = int( residualFrac * params[ 'ellipse pixel size' ] )
 
+        # Guard against a zero segment length (bug #10): calculate_pixel_size truncates
+        # toward zero, so a small propCons * dspace_pix can yield 0 -> ZeroDivisionError.
+        ellipse_pix = max(1, int(self.parameters['ellipse pixel size']))
+
         for i in range(len(obj_list)):
-            
+
             BoneLen = len(obj_list[i].coords)
             if BoneLen > self.parameters['backbone threshold length']: #and BoneLen>minResidual:
                 # count += 1
                 for ind,value in enumerate(obj_list[i].coords):
-                    
-                    if (ind+1)%self.parameters['ellipse pixel size'] == 0:
+
+                    if (ind+1)%ellipse_pix == 0:
                         bb[value[0],value[1]] = 0
     #                     if (BoneLen - (ind+1)) < minResidual:
     #                         break
@@ -420,24 +424,16 @@ class ImageProcessor:
             imgNamelist = [None] * len(centroid)
             imgNamelist[0] = self.img_path.name
 
-        df = pd.DataFrame(list(zip(imgNamelist, 
-                                   centroid, 
-                                   crystalArea, 
-                                   crystalAngles_final, 
-                                   dspaces, 
-                                   crystalMajorAxis_length, 
-                                   crystalMinorAxis_length, 
-                                   crystalMajorAxisAngle, 
-                                   angleDifference)), 
-                          columns=['Image Name', 
-                                   'Centroid', 
-                                   'Crystal Area (nm^2)', 
-                                   'Crystal Angle (zero at X-axis and clockwise positive)', 
-                                   'D-Spacing(FFT, nm)', 
-                                   'crystalMajorAxis_length (nm)', 
-                                   'crystalMinorAxis_length (nm)', 
-                                   'MajorAxisAngle', 
-                                   'angleDifference'])
+        df = pd.DataFrame(list(zip(imgNamelist,
+                                   centroid,
+                                   crystalArea,
+                                   crystalAngles_final,
+                                   dspaces,
+                                   crystalMajorAxis_length,
+                                   crystalMinorAxis_length,
+                                   crystalMajorAxisAngle,
+                                   angleDifference)),
+                          columns=CRYSTAL_COLUMNS)
         df = df.round(2)
         
         csv_file_path = Path(self.parameters['result CSV directory']) / f"{self.img_path.stem}.csv"

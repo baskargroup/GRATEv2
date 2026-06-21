@@ -1,0 +1,55 @@
+{
+  "config": "BO_200Evals.cfg",
+  "config_values": {
+    "Blur_kernel_propCons": 0.12173931943110891,
+    "alpha_shape_factor": 0.002,
+    "base_result_dir": "Example/validation/output/BO_para",
+    "bayesian_opt_run": true,
+    "blur_iteration": 20,
+    "closing_k_size": 2,
+    "cluster_size": 9,
+    "data_dir": "Example/validation/input",
+    "debug": 0,
+    "dspace_bandpass": 0.43581000566120964,
+    "dspace_nm": [
+      1.9
+    ],
+    "ellipse_aspect_ratio": 4.383969801885623,
+    "ellipse_len_propCons": 4.029008109424336,
+    "image_scale_percent": 50,
+    "opening_k_size": 2,
+    "pixThresh_propCons": 0.7401014187635578,
+    "pix_2_nm": 78.5,
+    "powSpec_peak_thresh": 1.0042219667568908,
+    "result_display": 0,
+    "save_BB": 0,
+    "save_backbone_coords": 0,
+    "thresh_area_factor": 2.793738835937558,
+    "thresh_dist_propCons": 1.3634638799195185,
+    "thresh_theta": 13.962670606175564
+  },
+  "env": {
+    "alphashape": "1.3.1",
+    "cv2": "3.4.16-dev",
+    "matplotlib": "3.4.3",
+    "numpy": "1.20.3",
+    "pandas": "1.3.4",
+    "python": "3.8.20",
+    "scipy": "1.7.1",
+    "shapely": "1.8.2",
+    "skan": "0.9",
+    "skimage": "0.18.3",
+    "sklearn": "1.0.1",
+    "skopt": "0.10.2"
+  },
+  "git_commit": "f2b7f8390022a7ab724d04cf47c7894e74b61cba",
+  "images": [
+    "FoilHole_21830259_Data_21829764_21829765_20200122_1115",
+    "FoilHole_21830263_Data_21829764_21829765_20200122_1118",
+    "FoilHole_21830267_Data_21829764_21829765_20200122_1121",
+    "FoilHole_21830268_Data_21829764_21829765_20200122_1122",
+    "FoilHole_21830273_Data_21829764_21829765_20200122_1126",
+    "FoilHole_21830275_Data_21829764_21829765_20200122_1128"
+  ],
+  "version_dir": "Example\\validation\\output\\BO_para\\version_2"
+}

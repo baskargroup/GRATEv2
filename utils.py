@@ -24,6 +24,22 @@ import random
 
 plt.ioff()
 
+# Canonical per-crystal result schema. Single source of truth used by both the
+# per-image CSV (grate.py) and the aggregated overall CSV (main.py). Previously the
+# overall-CSV template in main.py was missing a comma between 'D-Spacing(FFT, nm)' and
+# 'crystalMajorAxis_length (nm)', silently concatenating them into one column (bug #3).
+CRYSTAL_COLUMNS = [
+    'Image Name',
+    'Centroid',
+    'Crystal Area (nm^2)',
+    'Crystal Angle (zero at X-axis and clockwise positive)',
+    'D-Spacing(FFT, nm)',
+    'crystalMajorAxis_length (nm)',
+    'crystalMinorAxis_length (nm)',
+    'MajorAxisAngle',
+    'angleDifference',
+]
+
 ##################### Utils ##################################
 
 def invertBinaryImage(im):
@@ -263,14 +279,21 @@ def calculate_pixel_size(value, factor):
     return int(value * factor)
 
 
+_TIMEIT_ALWAYS = {'process_image', 'process_images', 'process_images_serial', 'main'}
+
+
 def timeit(func):
+    """Time a function. Always reports top-level entry points; per-stage @timeit
+    methods are reported too when GRATE_TIMEIT is set (bug #14: the old filter named
+    'process_images', which never existed — the real function is 'process_image' — so
+    nothing but `main` was ever timed, and per-stage costs were invisible)."""
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         start_time = time.time()
         result = func(*args, **kwargs)
-        end_time = time.time()
-        if func.__name__ == 'process_images' or func.__name__ == 'process_images_serial' or func.__name__ == 'main':
-            print(f"{func.__name__} executed in {end_time - start_time:.4f} seconds")
+        elapsed = time.time() - start_time
+        if func.__name__ in _TIMEIT_ALWAYS or os.environ.get('GRATE_TIMEIT'):
+            print(f"{func.__name__} executed in {elapsed:.4f} seconds")
         return result
     return wrapper
 
@@ -290,13 +313,18 @@ def load_img_result_dir(img_path, params):
     RGBImg = cv2.cvtColor(BGRImg, cv2.COLOR_BGR2RGB)
     return RGBImg
 
-def pick_unique_colors(count):
-    
-    color_options = ['b', 'r', 'c', 'm','y']
-    # color_options = ['b', 'g', 'r', 'c', 'm','y']
-    
-    assert count <= len(color_options), "Count should be less than or equal to the number of colors available"
-    crystal_color = random.sample(color_options, count)
-    # print("Crystal color:", crystal_color)
-    
-    return crystal_color
+def pick_unique_colors(count, seed=0):
+    """Return `count` distinct plot colors, deterministically (bug #9).
+
+    The previous version used an unseeded random.sample (non-reproducible overlay
+    colors -> broke run-to-run determinism) and asserted count <= 5. This version is
+    deterministic for a given seed and supports any count via a perceptually-spaced
+    colormap fallback when more than the 5 named colors are requested.
+    """
+    color_options = ['b', 'r', 'c', 'm', 'y']
+    if count <= len(color_options):
+        rng = random.Random(seed)
+        return rng.sample(color_options, count)
+    # Many d-spacings: sample evenly from a qualitative colormap (still deterministic).
+    cmap = plt.get_cmap('tab20')
+    return [cmap(i / max(1, count - 1)) for i in range(count)]

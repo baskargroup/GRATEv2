@@ -1,0 +1,68 @@
+{
+  "features": {
+    "Crystal Angle (zero at X-axis and clockwise positive)": {
+      "max": -5.0,
+      "mean": -105.580769,
+      "median": -94.52,
+      "min": -171.13,
+      "n": 13,
+      "std": 46.241667,
+      "sum": -1372.55
+    },
+    "Crystal Area (nm^2)": {
+      "max": 963.43,
+      "mean": 306.85,
+      "median": 227.43,
+      "min": 56.13,
+      "n": 13,
+      "std": 242.191723,
+      "sum": 3989.05
+    },
+    "D-Spacing(FFT, nm)": {
+      "max": 2.49,
+      "mean": 1.986923,
+      "median": 1.98,
+      "min": 1.26,
+      "n": 13,
+      "std": 0.331834,
+      "sum": 25.83
+    },
+    "MajorAxisAngle": {
+      "max": 88.97,
+      "mean": 9.579231,
+      "median": 3.32,
+      "min": -82.37,
+      "n": 13,
+      "std": 56.929293,
+      "sum": 124.53
+    },
+    "angleDifference": {
+      "max": 89.68,
+      "mean": 36.874615,
+      "median": 21.81,
+      "min": 3.74,
+      "n": 13,
+      "std": 31.043271,
+      "sum": 479.37
+    },
+    "crystalMajorAxis_length (nm)": {
+      "max": 34.72,
+      "mean": 16.035385,
+      "median": 16.63,
+      "min": 7.84,
+      "n": 13,
+      "std": 6.493326,
+      "sum": 208.46
+    },
+    "crystalMinorAxis_length (nm)": {
+      "max": 15.07,
+      "mean": 7.957692,
+      "median": 6.25,
+      "min": 3.37,
+      "n": 13,
+      "std": 3.496075,
+      "sum": 103.45
+    }
+  },
+  "n_crystals": 13
+}

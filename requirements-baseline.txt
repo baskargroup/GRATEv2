@@ -1,0 +1,43 @@
+# GRATEv2 — FAITHFUL BASELINE lockfile (the original 2021 stack, minimal subset).
+#
+# Purpose: reproduce the *current* implementation's exact numeric behavior so the
+# benchmark harness (tests/) can lock a golden baseline that feature-track work is
+# compared against. This is NOT the modernized dependency set (see requirements.txt
+# rework on the cleanup track).
+#
+# Verified working on: Windows 11, conda env `gratev2`, Python 3.8.20.
+#   conda create -n gratev2 python=3.8 -y
+#   conda activate gratev2
+#   pip install -r requirements-baseline.txt
+#
+# Notes:
+# - Windows wheels for this stack exist only for cp37/cp38 -> Python 3.8 is required.
+# - cv2 3.4.x keeps the 3-return cv2.findContours signature used in bayesianOpt.py:185.
+# - numpy 1.20.3 still provides np.bool (used in ops.py:326).
+# - skan 0.9 provides the 3-return skeleton_to_csgraph API used in grate.py:132.
+# - trimesh MUST be <4: trimesh>=4 imports numpy.typing.NDArray (needs numpy>=1.21)
+#   and breaks `import alphashape` under numpy 1.20.3.
+# - The heavy, UNUSED geo stack from the original requirements.txt
+#   (geopandas/rasterio/fiona/earthpy/plotnine/dask/plantcv) is intentionally omitted.
+
+numpy==1.20.3
+scipy==1.7.1
+opencv-python==3.4.16.57
+scikit-image==0.18.3
+scikit-learn==1.0.1
+scikit-optimize==0.10.2
+pandas==1.3.4
+matplotlib==3.4.3
+libconf==2.0.1
+skan==0.9
+numba==0.54.1
+llvmlite==0.37.0
+Shapely==1.8.2
+alphashape==1.3.1
+trimesh==3.9.34
+descartes==1.1.0
+seaborn==0.13.2
+Pillow==8.4.0
+networkx==2.6.3
+imagecodecs==2023.3.16
+tifffile==2021.10.12
