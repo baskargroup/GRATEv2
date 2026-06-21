@@ -23,7 +23,7 @@ def load_config():
     config_file_path = project_path / 'configFiles' / sys.argv[1]
     
     # get config file name and store it as a string
-    config_file_name = str(config_file_path).split('/')[-1]
+    config_file_name = config_file_path.name
     
     config = {}
     
