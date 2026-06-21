@@ -26,6 +26,13 @@ Example/**/Masks_detected/
 **/version_*/
 *.pkl
 checkpoint.pkl
+# optimizer outputs (optimize.py / bayesianOpt.py write these into evaluations/)
+Example/*/evaluations/best_*.cfg
+Example/*/evaluations/best_*.txt
+Example/*/evaluations/history_*.csv
+Example/*/evaluations/results.txt
+Example/*/evaluations/convergence*.csv
+Example/*/evaluations/*_plot.png
 # keep the committed golden baseline summaries
 !tests/baseline/**
 
